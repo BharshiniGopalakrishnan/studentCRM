@@ -1,0 +1,58 @@
+<html>
+  <head>
+    <title>StuCrm</title>
+    <style>
+    body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f4f0ff; /* soft lavender */
+    background-image: url("image/leaf.webp"); /* small image */
+    background-repeat: no-repeat;
+    background-size: 590px 600px; /* adjust size */
+    background-position: bottom right; /* position at corner */
+    color: #333;
+    text-align: center;
+    padding: 100px;
+}
+
+      h1 {
+        color: #7D3CFF; /* Bright violet heading */
+        margin-bottom: 50px;
+        font-size: 3em;
+        letter-spacing: 1px;
+      }
+
+      a button {
+        background: linear-gradient(135deg, #A67BFF, #7D3CFF); /* Lavender to Violet gradient */
+        border: none;
+        border-radius: 12px;
+        color: #fff;
+        padding: 16px 32px;
+        margin: 15px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        text-transform: uppercase;
+        transition: all 0.3s ease-in-out;
+        box-shadow: 0 4px 12px rgba(125, 60, 255, 0.4);
+      }
+
+      a button:hover {
+        background: linear-gradient(135deg, #7D3CFF, #A67BFF); /* Hover: reverse gradient */
+        box-shadow: 0 6px 20px rgba(125, 60, 255, 0.6);
+        transform: translateY(-3px);
+      }
+
+      a button:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(125, 60, 255, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Student CRM</h1>
+    <a href="addStudent.html"><button>Add Student</button></a>
+    <a href="delete.html"><button>Delete Student</button></a>
+    <a href="search.html"><button>Search by Name/ID</button></a>
+    <a href="view.html" ><button>View Students</button></a>
+  </body>
+</html>

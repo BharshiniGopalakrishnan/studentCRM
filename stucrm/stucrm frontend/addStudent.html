@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add or Update Student</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #b6b0c1, #e1daee);
+      
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    form {
+      background-color: #fff;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(125, 60, 255, 0.3), 0 0 30px rgba(166, 123, 255, 0.3);
+      width: 400px;
+      position: relative;
+    }
+
+    h2 {
+      text-align: center;
+      color: #7D3CFF;
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #4b3a8c;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 2px solid #A67BFF;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: #7D3CFF;
+      box-shadow: 0 0 10px rgba(125, 60, 255, 0.4);
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(45deg, #7D3CFF, #A67BFF);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(125, 60, 255, 0.4), 0 0 20px rgba(166, 123, 255, 0.3);
+      transition: all 0.3s ease-in-out;
+    }
+
+    button:hover {
+      background: linear-gradient(45deg, #A67BFF, #7D3CFF);
+      box-shadow: 0 6px 20px rgba(125, 60, 255, 0.5), 0 0 30px rgba(166, 123, 255, 0.4);
+      transform: scale(1.05);
+    }
+
+    button:active {
+      transform: scale(0.95);
+      box-shadow: 0 3px 10px rgba(125, 60, 255, 0.3);
+    }
+
+    /* ✅ Inline feedback styles */
+    #messageBox {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      display: none;
+      font-weight: bold;
+      text-align: center;
+    }
+    #messageBox.success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    #messageBox.error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    /* Small inline error under inputs */
+    .error-text {
+      color: red;
+      font-size: 12px;
+      margin-top: -15px;
+      margin-bottom: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <form id="studentForm">
+    <h2>EnrollMate</h2>
+
+    <label for="rno">Student Roll No:</label>
+    <input type="number" id="rno" name="rno" required>
+    <span id="rnoError" class="error-text"></span>
+
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" required>
+    <span id="nameError" class="error-text"></span>
+
+    <label for="email">Email:</label>
+    <input type="email" id="email" name="email" required>
+    <span id="emailError" class="error-text"></span>
+
+    <label for="dept">Department:</label>
+    <select id="dept" name="dept">
+      <option>AI&DS</option>
+      <option>CSE</option>
+      <option>IT</option>
+      <option>MECH</option>
+      <option>EEE</option>
+      <option>ECE</option>
+      <option>CIVIL</option>
+      <option>BME</option>
+      <option>Other</option>
+    </select>
+
+    <label for="year">Year:</label>
+    <select id="year" name="year">
+      <option>I</option>
+      <option>II</option>
+      <option>III</option>
+      <option>IV</option>
+    </select>
+
+    <button type="submit">Submit</button>
+
+    <!-- ✅ Message box for feedback -->
+    <div id="messageBox"></div>
+  </form>
+
+  <script>
+    const form = document.getElementById('studentForm');
+    const messageBox = document.getElementById('messageBox');
+
+    // Helper to show inline messages
+    function showMessage(message, type) {
+      messageBox.textContent = message;
+      messageBox.className = type; 
+      messageBox.style.display = "block";
+
+      setTimeout(() => {
+        messageBox.style.display = "none";
+      }, 3000);
+    }
+
+    // Validate inputs
+    function validateInputs(studentData) {
+      let isValid = true;
+
+      // Reset errors
+      document.querySelectorAll(".error-text").forEach(e => e.style.display = "none");
+
+      if (!studentData.name.trim()) {
+        document.getElementById("nameError").textContent = "Name is required";
+        document.getElementById("nameError").style.display = "block";
+        isValid = false;
+      }
+      if (!studentData.email.includes("@")) {
+        document.getElementById("emailError").textContent = "Enter a valid email";
+        document.getElementById("emailError").style.display = "block";
+        isValid = false;
+      }
+      if (!studentData.rno) {
+        document.getElementById("rnoError").textContent = "Roll No is required";
+        document.getElementById("rnoError").style.display = "block";
+        isValid = false;
+      }
+
+      return isValid;
+    }
+
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      const studentData = {
+        rno: document.getElementById('rno').value,
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        dept: document.getElementById('dept').value,
+        year: document.getElementById('year').value
+      };
+
+      if (!validateInputs(studentData)) return;
+
+      try {
+        // Step 1: Check if student exists
+        const checkResponse = await fetch(`http://localhost:8080/students/${studentData.rno}`);
+        
+        if (checkResponse.ok) {
+          // Student exists
+          const confirmUpdate = confirm("Student already exists. Do you want to update?");
+          if (confirmUpdate) {
+            const updateResponse = await fetch(`http://localhost:8080/students/${studentData.rno}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(studentData)
+            });
+            if (updateResponse.ok) {
+              showMessage("Student updated successfully!", "success");
+              form.reset();
+            } else {
+              showMessage("Error updating student.", "error");
+            }
+          } else {
+            showMessage("Student record unchanged.", "error");
+          }
+        } else {
+          // Student not found, create new
+          const createResponse = await fetch(`http://localhost:8080/students/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(studentData)
+          });
+          if (createResponse.ok) {
+            showMessage("Student added successfully!", "success");
+            form.reset();
+          } else {
+            showMessage("Error adding student.", "error");
+          }
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        showMessage("Server error. Please try again later.", "error");
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>View Students</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f3f0fa; /* soft violet background */
+      color: #3e1f6a; /* dark violet text */
+      padding: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #5c2a9d; /* nylon violet heading */
+      margin-bottom: 30px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 90%;
+      max-width: 800px;
+      background-color: #ffffff;
+      box-shadow: 0px 4px 12px rgba(92, 42, 157, 0.2); /* violet shadow */
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #d1c4e9; /* light violet border */
+      padding: 12px 15px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #7b42f6; /* nylon violet header */
+      color: #ffffff;
+    }
+
+    tr:nth-child(even) {
+      background-color: #ede7f6; /* light violet row */
+    }
+
+    tr:hover {
+      background-color: #d1c4e9; /* hover effect violet */
+    }
+  </style>
+</head>
+<body>
+  <h1>Student List</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Roll No</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Year</th>
+      </tr>
+    </thead>
+    <tbody id="studentData">
+      <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
+    </tbody>
+  </table>
+
+  <script>
+    const API_URL = "http://localhost:8080/students/";
+
+    async function loadStudents() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) {
+          throw new Error("Failed to fetch students");
+        }
+        const students = await res.json();
+
+        const tbody = document.getElementById("studentData");
+        tbody.innerHTML = ""; // clear old data
+
+        if (students.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:red;">No students found</td></tr>`;
+          return;
+        }
+
+        students.forEach(s => {
+          const row = `
+            <tr>
+              <td>${s.rno}</td>
+              <td>${s.name}</td>
+              <td>${s.email}</td>
+              <td>${s.dept}</td>
+              <td>${s.year}</td>
+            </tr>`;
+          tbody.innerHTML += row;
+        });
+
+      } catch (error) {
+        console.error(error);
+        document.getElementById("studentData").innerHTML =
+          `<tr><td colspan="5" style="text-align:center;color:red;">⚠️ Error fetching students</td></tr>`;
+      }
+    }
+
+    // Load students when page opens
+    loadStudents();
+  </script>
+</body>
+</html>

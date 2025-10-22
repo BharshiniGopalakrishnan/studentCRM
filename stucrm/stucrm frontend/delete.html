@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Delete Student</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f3f0fa;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 50px;
+      min-height: 100vh;
+    }
+    h1 { color:#7D3CFF; font-size: 2.5em; margin-bottom: 30px; }
+    label { font-weight: bold; color: black; margin-bottom: 10px; display: block; font-size: 1.1em; }
+    input[type="number"] {
+      width: 250px; padding: 10px; margin-bottom: 20px;
+      border: 2px solid #A67BFF; border-radius: 8px;
+      background-color: #fff; color: #333; font-size: 16px;
+    }
+    button {
+      padding: 12px 25px; margin: 5px;
+      background: linear-gradient(45deg, #7D3CFF, #A67BFF);
+      color: #fff; border: none; border-radius: 10px;
+      font-weight: bold; font-size: 1em; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(160, 126, 227, 0.4);
+    }
+    table {
+      margin-top: 30px; border-collapse: collapse; width: 80%;
+      text-align: center; border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(125, 60, 255, 0.3);
+      background-color: #fff;
+    }
+    th, td { border: 1px solid #A67BFF; padding: 12px; }
+    th { background-color: #7D3CFF; color: #fff; }
+    tr:nth-child(even) { background-color: #f2eaff; }
+  </style>
+</head>
+<body>
+  <h1>Delete Student</h1>
+
+  <label for="rno">Enter Student Roll Number:</label>
+  <input type="number" id="rno" placeholder="Roll Number">
+
+  <div>
+    <button onclick="showStudent()">Show Student</button>
+    <button onclick="deleteStudent()">Delete Student</button>
+  </div>
+
+  <table id="studentTable" style="display:none;">
+    <thead>
+      <tr>
+        <th>Roll No</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Year</th>
+      </tr>
+    </thead>
+    <tbody id="studentData"></tbody>
+  </table>
+
+  <script>
+    const API_BASE = "http://localhost:8080/students";
+
+    async function showStudent() {
+      const rno = document.getElementById("rno").value;
+      if (!rno) return alert("Enter roll number!");
+
+      try {
+        const res = await fetch(`${API_BASE}/${rno}`);
+        if (!res.ok) {
+          alert("Student not found!");
+          document.getElementById("studentTable").style.display = "none";
+          return;
+        }
+
+        const student = await res.json();
+        const tbody = document.getElementById("studentData");
+        tbody.innerHTML = `
+          <tr>
+            <td>${student.rno}</td>
+            <td>${student.name}</td>
+            <td>${student.email}</td>
+            <td>${student.dept}</td>
+            <td>${student.year}</td>
+          </tr>`;
+        document.getElementById("studentTable").style.display = "table";
+
+      } catch (error) {
+        console.error(error);
+        alert("Error fetching student.");
+      }
+    }
+
+    async function deleteStudent() {
+      const rno = document.getElementById("rno").value;
+      if (!rno) return alert("Enter roll number!");
+
+      if (!confirm(`Are you sure you want to delete student with Roll No ${rno}?`)) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/${rno}`, { method: "DELETE" });
+        if (res.ok) {
+          alert("Student deleted successfully!");
+          document.getElementById("studentData").innerHTML = "";
+          document.getElementById("studentTable").style.display = "none";
+        } else {
+          alert("Error deleting student.");
+        }
+      } catch (error) {
+        console.error(error);
+        alert("Server error.");
+      }
+    }
+  </script>
+</body>
+</html>

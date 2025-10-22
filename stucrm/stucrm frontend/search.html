@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Search Students</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f3f0fa;
+      color: #3e1f6a;
+      padding: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #5c2a9d;
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      width: 300px;
+      margin-bottom: 20px;
+      border: 1px solid #d1c4e9;
+      border-radius: 5px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 90%;
+      max-width: 800px;
+      background-color: #fff;
+      box-shadow: 0px 4px 12px rgba(92, 42, 157, 0.2);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #d1c4e9;
+      padding: 12px 15px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #7b42f6;
+      color: #fff;
+    }
+
+    tr:nth-child(even) {
+      background-color: #ede7f6;
+    }
+
+    tr:hover {
+      background-color: #d1c4e9;
+    }
+  </style>
+</head>
+<body>
+  <h1>Search Students</h1>
+
+  <input type="text" id="searchInput" placeholder="Search by Roll No or Name..." onkeyup="searchStudent()">
+
+  <table id="resultTable" style="display:none;">
+    <thead>
+      <tr>
+        <th>Roll No</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Year</th>
+      </tr>
+    </thead>
+    <tbody id="studentTable"></tbody>
+  </table>
+
+  <script>
+  const API_BASE = "http://localhost:8080/students";
+
+  async function searchStudent() {
+    let input = document.getElementById('searchInput').value.trim();
+
+    if (!input) {
+      document.getElementById("resultTable").style.display = "none";
+      return;
+    }
+
+    try {
+      let res;
+      if (!isNaN(input)) {
+        // search by roll number
+        res = await fetch(`${API_BASE}/${input}`);
+        if (res.ok) {
+          const student = await res.json();
+          renderTable([student]); // wrap in array
+        } else {
+          showMessage("❌ Student not found!");
+        }
+      } else {
+        // search by name
+        res = await fetch(`${API_BASE}/search?name=${input}`);
+        if (res.ok) {
+          const students = await res.json();
+          if (students.length > 0) {
+            renderTable(students);
+          } else {
+            showMessage("❌ No students found with that name!");
+          }
+        } else {
+          showMessage("❌ Error searching by name!");
+        }
+      }
+    } catch (error) {
+      console.error(error);
+      alert("⚠️ Server error while fetching students.");
+    }
+  }
+
+  function renderTable(students) {
+    const tbody = document.getElementById("studentTable");
+    tbody.innerHTML = "";
+
+    students.forEach(s => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${s.rno}</td>
+          <td>${s.name}</td>
+          <td>${s.email}</td>
+          <td>${s.dept}</td>
+          <td>${s.year}</td>
+        </tr>`;
+    });
+
+    document.getElementById("resultTable").style.display = "table";
+  }
+
+  function showMessage(msg) {
+    const tbody = document.getElementById("studentTable");
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:red;">${msg}</td></tr>`;
+    document.getElementById("resultTable").style.display = "table";
+  }
+</script>
+
+</body>
+</html>
